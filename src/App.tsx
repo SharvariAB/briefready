@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { BriefPanel } from './components/BriefPanel';
 import { InputPanel } from './components/InputPanel';
+import { QuestionsPanel } from './components/QuestionsPanel';
 import { ReviewPanel } from './components/ReviewPanel';
 import { defaultAnalyzer } from './engine/analyzer';
 import { buildBriefDraft, type BriefDraft } from './engine/briefBuilder';
@@ -29,6 +30,12 @@ export default function App() {
 
   const handleChangeBriefField = (key: keyof BriefDraft, value: string) => {
     setBriefDraft((prev) => ({ ...prev, [key]: value }));
+  };
+
+  const handleJumpToItem = (itemId: string) => {
+    setSelectedItemId(itemId);
+    const reviewHeading = document.getElementById('review-heading');
+    reviewHeading?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   return (
@@ -75,6 +82,14 @@ export default function App() {
               draft={briefDraft}
               onChangeField={handleChangeBriefField}
             />
+
+            {analysis.questions.length > 0 && (
+              <QuestionsPanel
+                key={analysis.sourceText}
+                questions={analysis.questions}
+                onJumpToItem={handleJumpToItem}
+              />
+            )}
           </>
         )}
       </main>
