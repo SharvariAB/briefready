@@ -111,7 +111,11 @@ export class RuleBasedAnalyzer implements Analyzer {
 
     if (confirmedItems.length === 0 && unclearItems.length === 0) {
       const nonAsciiLetters = (trimmed.match(/[^\x00-\x7F]/g) ?? []).length;
-      const isLikelyNonEnglish = nonAsciiLetters > Math.max(3, trimmed.length * 0.15);
+      const isLikelyNonEnglish =
+        nonAsciiLetters >= 2 ||
+        /\b(?:necesitamos|quiero|página|sitio|bonjour|besoin|nous|wir|brauchen|möchten)\b/i.test(
+          trimmed,
+        );
       notice = {
         level: 'warning',
         message: isLikelyNonEnglish
