@@ -1,25 +1,34 @@
 import { useState } from 'react';
+import { BriefPanel } from './components/BriefPanel';
 import { InputPanel } from './components/InputPanel';
 import { ReviewPanel } from './components/ReviewPanel';
 import { defaultAnalyzer } from './engine/analyzer';
+import { buildBriefDraft, type BriefDraft } from './engine/briefBuilder';
 import type { AnalysisResult } from './types/brief';
 
 export default function App() {
   const [requestText, setRequestText] = useState('');
   const [analysis, setAnalysis] = useState<AnalysisResult | null>(null);
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
+  const [briefDraft, setBriefDraft] = useState<BriefDraft>(() => buildBriefDraft([]));
 
   const handleAnalyse = (textOverride?: string) => {
     const target = typeof textOverride === 'string' ? textOverride : requestText;
     const result = defaultAnalyzer.analyze(target);
     setAnalysis(result);
     setSelectedItemId(result.items[0]?.id ?? null);
+    setBriefDraft(buildBriefDraft(result.items));
   };
 
   const handleClear = () => {
     setRequestText('');
     setAnalysis(null);
     setSelectedItemId(null);
+    setBriefDraft(buildBriefDraft([]));
+  };
+
+  const handleChangeBriefField = (key: keyof BriefDraft, value: string) => {
+    setBriefDraft((prev) => ({ ...prev, [key]: value }));
   };
 
   return (
@@ -52,13 +61,21 @@ export default function App() {
         )}
 
         {analysis && analysis.items.length > 0 && (
-          <ReviewPanel
-            sourceText={analysis.sourceText}
-            items={analysis.items}
-            rejectedCount={analysis.rejectedCount}
-            selectedItemId={selectedItemId}
-            onSelectItem={setSelectedItemId}
-          />
+          <>
+            <ReviewPanel
+              sourceText={analysis.sourceText}
+              items={analysis.items}
+              rejectedCount={analysis.rejectedCount}
+              selectedItemId={selectedItemId}
+              onSelectItem={setSelectedItemId}
+            />
+
+            <BriefPanel
+              items={analysis.items}
+              draft={briefDraft}
+              onChangeField={handleChangeBriefField}
+            />
+          </>
         )}
       </main>
     </div>
