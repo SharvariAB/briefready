@@ -1,18 +1,25 @@
 import { useState } from 'react';
 import { InputPanel } from './components/InputPanel';
+import { ReviewPanel } from './components/ReviewPanel';
+import { defaultAnalyzer } from './engine/analyzer';
+import type { AnalysisResult } from './types/brief';
 
 export default function App() {
   const [requestText, setRequestText] = useState('');
-  const [submittedText, setSubmittedText] = useState<string | null>(null);
+  const [analysis, setAnalysis] = useState<AnalysisResult | null>(null);
+  const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
 
   const handleAnalyse = (textOverride?: string) => {
     const target = typeof textOverride === 'string' ? textOverride : requestText;
-    setSubmittedText(target);
+    const result = defaultAnalyzer.analyze(target);
+    setAnalysis(result);
+    setSelectedItemId(result.items[0]?.id ?? null);
   };
 
   const handleClear = () => {
     setRequestText('');
-    setSubmittedText(null);
+    setAnalysis(null);
+    setSelectedItemId(null);
   };
 
   return (
@@ -35,12 +42,23 @@ export default function App() {
           onClear={handleClear}
         />
 
-        {submittedText !== null && (
-          <section className="card" aria-live="polite">
-            <p className="panel-hint">
-              Ready to analyse {submittedText.length} characters.
-            </p>
-          </section>
+        {analysis?.notice && (
+          <div
+            className={`inline-alert inline-alert-${analysis.notice.level}`}
+            role={analysis.notice.level === 'error' ? 'alert' : 'status'}
+          >
+            {analysis.notice.message}
+          </div>
+        )}
+
+        {analysis && analysis.items.length > 0 && (
+          <ReviewPanel
+            sourceText={analysis.sourceText}
+            items={analysis.items}
+            rejectedCount={analysis.rejectedCount}
+            selectedItemId={selectedItemId}
+            onSelectItem={setSelectedItemId}
+          />
         )}
       </main>
     </div>
