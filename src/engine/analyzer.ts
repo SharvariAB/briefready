@@ -110,10 +110,13 @@ export class RuleBasedAnalyzer implements Analyzer {
     const missingItems = detectMissingDecisions(rawText, confirmedItems, projectType);
 
     if (confirmedItems.length === 0 && unclearItems.length === 0) {
+      const nonAsciiLetters = (trimmed.match(/[^\x00-\x7F]/g) ?? []).length;
+      const isLikelyNonEnglish = nonAsciiLetters > Math.max(3, trimmed.length * 0.15);
       notice = {
         level: 'warning',
-        message:
-          'No explicit deliverables, features, dates, or vague terms were detected in this wording. Review the missing-decision checklist below or paste more project context.',
+        message: isLikelyNonEnglish
+          ? 'This text appears to be non-English or uses unrecognized phrasing. Rule extraction currently supports English requests; review the missing-decision checklist below or paste an English translation.'
+          : 'No explicit deliverables, features, dates, or vague terms were detected in this wording. Review the missing-decision checklist below or paste more project context.',
       };
     }
 
