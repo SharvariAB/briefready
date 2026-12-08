@@ -1,32 +1,35 @@
-# Architecture — BriefReady
+# Architecture — BriefReady (Round 2)
 
 ## Data Flow
 
 ```text
-Client Input (textarea / Web Speech API)
+Starting-Point Pathway (New / Design Sketch / Improve Existing)
    │
    ▼
-RuleBasedAnalyzer.analyze(text)          [src/engine/analyzer.ts]
-   ├── Edge checks (empty / short / long / non-English)
-   ├── extractConfirmedItems(text)       [src/engine/extract.ts]
-   ├── detectVagueTerms(text)            [src/engine/vague.ts]
+RuleBasedAnalyzer.analyze(sourceText)          [src/engine/analyzer.ts]
+   ├── extractConfirmedItems(sourceText)       [src/engine/extract.ts]
+   ├── detectVagueTerms(sourceText)            [src/engine/vague.ts]
+   ├── applyQuoteLock(sourceText, items)       [src/engine/quoteLock.ts]
+   ├── detectMissingDecisions(...)             [src/engine/missing.ts]
+   └── buildIndustrySuggestions(...)           [kept separate from Confirmed]
    │
    ▼
-applyQuoteLock(text, items)              [src/engine/quoteLock.ts]
-   │  (verifies exact substring + [start, end] offsets; rejects mismatches)
-   ▼
-detectMissingDecisions(text, confirmed)  [src/engine/missing.ts]
+Adaptive Conversational Discovery              [src/engine/discovery.ts]
+   ├── generateDiscoveryQueue(baseAnalysis, answers)
+   │     (skips already-confirmed categories; adds conditional follow-ups)
+   └── synthesizeWithClarifications(baseAnalysis, answers, pathwayContext, clientReply)
+         (verifies each clarification/reply via applyQuoteLock; keeps sources separate)
    │
-   ├──► ReviewPanel (2-panel highlights + badges)
-   ├──► BriefPanel  (buildBriefDraft -> editable brief + checklist)
-   └──► QuestionsPanel (ranked tiers -> WhatsApp/email copy)
+   ▼
+Live-Synchronised Studio                       [LiveStudioPanel.tsx]
+   ├── Tab 1: Live Requirements (Original Request vs Guided Clarification vs Client Reply)
+   ├── Tab 2: 13-Section Project Brief (editable, copyable, exportable as .md)
+   ├── Tab 3: Interactive Deliverables Checklist
+   └── Tab 4: Prioritised Client-Friendly Questions
 ```
 
 ## Key Technical Decisions
 
-1. **Pure TypeScript Engine (`/src/engine`) Behind a Single `Analyzer` Interface:**  
-   Keeping extraction, Quote Lock, vague detection, and missing-decision logic completely decoupled from React allows deterministic Vitest unit testing and makes it straightforward to swap or augment `RuleBasedAnalyzer` with a future ML model without changing UI components.
-2. **Code-Enforced Quote Lock:**  
-   Even if a future analyzer or regex produces a malformed or hallucinated phrase, `applyQuoteLock` normalises whitespace/case, resolves exact `[start, end]` indices in the original text, and drops any `confirmed` or `unclear` item without a verified span.
-3. **Client-Only Privacy:**  
-   Zero backend, zero database, zero external API calls, and zero `localStorage` usage for pasted client requests. Everything runs locally in the browser and builds to a static `dist/` bundle.
+1. **Deterministic Quote Lock Across Separate Sources:** `applyQuoteLock` verifies `'request'` quotes against the untouched original message and verifies `'clarification'` / `'client_reply'` quotes against their own explicit evidence text. Unsupported quotes are rejected in code (`rejectedCount`).
+2. **Adaptive Queue Without Redundant Questions:** `generateDiscoveryQueue` inspects confirmed categories in `baseAnalysis` and `answers` so already-stated facts (e.g., `"three-page"`, `"by 20 December 2026"`) are never re-asked.
+3. **Zero-Storage Privacy & Static Deploy:** Pure TypeScript engine + React + plain CSS compiles to `dist/` with no backend, database, or `localStorage` persistence of client text.
