@@ -277,8 +277,15 @@ export function generateDiscoveryQueue(
       helperText: 'Sets realistic expectations on custom work vs templates.',
       quoteContext: unclearBudget?.quote ?? undefined,
       mode: 'single',
-      options: ['Under $1,000', '$1,000–$3,000', '$3,000–$10,000', '$10,000+', 'Not decided yet'],
-      allowsCustomInput: true,
+      options: [
+        'Under ₹10,000',
+        '₹10,000–₹25,000',
+        '₹25,000–₹50,000',
+        '₹50,000–₹1,00,000',
+        '₹1,00,000–₹3,00,000',
+        'Above ₹3,00,000',
+        'Not decided yet',
+      ], allowsCustomInput: true,
     });
   }
 
@@ -297,11 +304,11 @@ export function generateDiscoveryQueue(
       options: isMobile
         ? ['Client already has store accounts', 'We help set up store accounts', 'Not decided yet']
         : [
-            'Client already owns domain & hosting',
-            'We purchase domain & set up hosting',
-            'Deploy on static host (Vercel / Netlify)',
-            'Not decided yet',
-          ],
+          'Client already owns domain & hosting',
+          'We purchase domain & set up hosting',
+          'Deploy on static host (Vercel / Netlify)',
+          'Not decided yet',
+        ],
       allowsCustomInput: true,
     });
   }
