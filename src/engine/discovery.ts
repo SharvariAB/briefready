@@ -364,7 +364,7 @@ export function synthesizeWithClarifications(
       source: 'clarification',
       evidenceText,
       reason: 'Confirmed through guided discovery clarification (distinct from original request).',
-      priority: 'must_clarify',
+      priority: 'must_ask_first',
       needsClarification: false,
     };
 

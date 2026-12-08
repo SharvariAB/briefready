@@ -116,7 +116,7 @@ export function extractConfirmedItems(
       source,
       evidenceText: text,
       reason: 'Explicitly requested deliverable found in the text.',
-      priority: 'must_clarify',
+      priority: 'must_ask_first',
       needsClarification: false,
     });
   }
@@ -138,7 +138,7 @@ export function extractConfirmedItems(
       source,
       evidenceText: text,
       reason: 'Explicit page or screen count stated by the client.',
-      priority: 'must_clarify',
+      priority: 'must_ask_first',
       needsClarification: false,
     });
   }
@@ -160,7 +160,7 @@ export function extractConfirmedItems(
         source,
         evidenceText: text,
         reason: 'Explicit feature keyword matched in the text.',
-        priority: 'during_planning',
+        priority: 'ask_this_week',
         needsClarification: false,
       });
     }
@@ -181,7 +181,7 @@ export function extractConfirmedItems(
       source,
       evidenceText: text,
       reason: 'Target audience or business context explicitly mentioned.',
-      priority: 'during_planning',
+      priority: 'ask_this_week',
       needsClarification: false,
     });
   }
@@ -203,7 +203,7 @@ export function extractConfirmedItems(
       source,
       evidenceText: text,
       reason: 'Concrete date or timeframe stated by the client.',
-      priority: 'must_clarify',
+      priority: 'must_ask_first',
       needsClarification: false,
     });
   }
@@ -223,7 +223,7 @@ export function extractConfirmedItems(
       source,
       evidenceText: text,
       reason: 'Explicit budget figure stated in the text.',
-      priority: 'must_clarify',
+      priority: 'must_ask_first',
       needsClarification: false,
     });
   }
@@ -242,7 +242,7 @@ export function extractConfirmedItems(
       source,
       evidenceText: text,
       reason: 'Explicit requirement or exclusion stated in the text.',
-      priority: 'during_planning',
+      priority: 'ask_this_week',
       needsClarification: false,
     });
   }
@@ -260,7 +260,7 @@ export function extractConfirmedItems(
       source,
       evidenceText: text,
       reason: 'Target platform specified in the text.',
-      priority: 'must_clarify',
+      priority: 'must_ask_first',
       needsClarification: false,
     });
   }
@@ -280,7 +280,7 @@ export function extractConfirmedItems(
       source,
       evidenceText: text,
       reason: 'Explicit ownership or responsibility statement.',
-      priority: 'during_planning',
+      priority: 'ask_this_week',
       needsClarification: false,
     });
   }
