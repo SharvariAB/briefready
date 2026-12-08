@@ -3,8 +3,7 @@
 **Team:** ClariScope AI  
 **Tagline:** *"Nothing Without a Quote."*  
 **Product Promise:** *"From vague client requests to clear project agreements — without guessing."*  
-**Live URL:** `[Connected to Vercel via SharvariAB/briefready]`
-
+**Live URL:** [Try BriefReady](https://briefready-azure-one.vercel.app/)
 BriefReady turns vague client messages into verified, evidence-backed project agreements through **guided conversational discovery**, **Quote Lock**, and **live brief synchronisation**.
 
 ---
