@@ -106,12 +106,13 @@ export function verifyQuote(
 
 export interface QuoteLockResult {
   accepted: Item[];
+  rejected: Item[];
   rejectedCount: number;
 }
 
 export function applyQuoteLock(sourceText: string, items: Item[]): QuoteLockResult {
   const accepted: Item[] = [];
-  let rejectedCount = 0;
+  const rejected: Item[] = [];
 
   for (const item of items) {
     if (item.status === 'missing') {
@@ -124,9 +125,14 @@ export function applyQuoteLock(sourceText: string, items: Item[]): QuoteLockResu
       continue;
     }
 
-    const verified = verifyQuote(sourceText, item.quote, item.start);
+    const verificationCorpus =
+      item.source === 'request'
+        ? sourceText
+        : item.evidenceText ?? '';
+
+    const verified = verifyQuote(verificationCorpus, item.quote, item.start);
     if (!verified) {
-      rejectedCount += 1;
+      rejected.push(item);
       continue;
     }
 
@@ -135,8 +141,13 @@ export function applyQuoteLock(sourceText: string, items: Item[]): QuoteLockResu
       quote: verified.quote,
       start: verified.start,
       end: verified.end,
+      evidenceText: verificationCorpus,
     });
   }
 
-  return { accepted, rejectedCount };
+  return {
+    accepted,
+    rejected,
+    rejectedCount: rejected.length,
+  };
 }

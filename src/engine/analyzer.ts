@@ -1,8 +1,15 @@
 import { extractConfirmedItems } from './extract';
-import { detectMissingDecisions, detectProjectType } from './missing';
+import { buildIndustrySuggestions, detectMissingDecisions, detectProjectType } from './missing';
 import { applyQuoteLock } from './quoteLock';
 import { detectVagueTerms } from './vague';
-import type { AnalysisNotice, AnalysisResult, Analyzer, ClientQuestion, Item, QuestionTier } from '../types/brief';
+import type {
+  AnalysisNotice,
+  AnalysisResult,
+  Analyzer,
+  ClientQuestion,
+  Item,
+  QuestionTier,
+} from '../types/brief';
 
 function buildQuestionsFromItems(items: Item[]): ClientQuestion[] {
   const questions: ClientQuestion[] = [];
@@ -12,7 +19,7 @@ function buildQuestionsFromItems(items: Item[]): ClientQuestion[] {
     if (item.status === 'confirmed') continue;
 
     let tier: QuestionTier = 'ask_this_week';
-    let question = `Please clarify: ${item.label.replace(/:\s*To be confirmed$/i, '')}`;
+    let question = `Could you clarify: ${item.label.replace(/:\s*To be confirmed$/i, '')}?`;
 
     if (item.id === 'missing-deadline' || item.id === 'missing-budget' || item.id === 'missing-features') {
       tier = 'must_ask_first';
@@ -27,28 +34,29 @@ function buildQuestionsFromItems(items: Item[]): ClientQuestion[] {
     }
 
     if (item.status === 'unclear' && item.quote && item.readings) {
-      question = `When you wrote "${item.quote}", did you mean ${item.readings[0].toLowerCase()} or ${item.readings[1].toLowerCase()}?`;
+      question = `When you mentioned "${item.quote}", did you mean ${item.readings[0].toLowerCase()} or ${item.readings[1].toLowerCase()}?`;
     } else if (item.id === 'missing-pages') {
-      question = 'Roughly how many pages or screens do you need (e.g., 1–3, 4–7, or 8+)?';
+      question = 'How many pages or screens do you need (for example: 1–3, 4–7, or 8+)?';
     } else if (item.id === 'missing-features') {
-      question = 'Which specific features are essential for launch (e.g., contact form, booking, login, payments)?';
+      question = 'What should visitors be able to do (e.g., browse info, submit enquiries, book appointments, log in, or pay online)?';
     } else if (item.id === 'missing-content-provider') {
-      question = 'Will you provide the text copy, logo, and photos, or should we create/source them?';
+      question = 'Will you provide the text copy, logo, and photos, or would you like us to create them?';
     } else if (item.id === 'missing-deadline') {
-      question = 'What is your target launch date or deadline (exact date or number of weeks)?';
+      question = 'What target launch date or timeline works best for you?';
     } else if (item.id === 'missing-budget') {
       question = 'What budget range are you aiming for on this project?';
     } else if (item.id === 'missing-dod') {
-      question = 'What needs to happen for you to consider the project complete and ready to sign off?';
+      question = 'What needs to be in place for you to sign off and consider the project finished?';
     } else if (item.id === 'missing-hosting') {
-      question = 'Do you already have a domain/hosting account (or developer store account), or should we set that up?';
+      question = 'Do you already own a domain and hosting (or developer store account), or should we set that up?';
     } else if (item.id === 'missing-audience') {
-      question = 'Who is the primary target audience for this project?';
+      question = 'Who is the main audience or customer group for this project?';
     }
 
     questions.push({
       id: `q-${seq++}`,
       itemId: item.id,
+      category: item.category,
       tier,
       question,
       reason: item.reason,
@@ -67,6 +75,7 @@ export class RuleBasedAnalyzer implements Analyzer {
         sourceText: rawText,
         projectType: 'other',
         items: [],
+        suggestions: [],
         questions: [],
         rejectedCount: 0,
         notice: {
@@ -81,6 +90,7 @@ export class RuleBasedAnalyzer implements Analyzer {
         sourceText: rawText,
         projectType: 'other',
         items: [],
+        suggestions: [],
         questions: [],
         rejectedCount: 0,
         notice: {
@@ -108,6 +118,7 @@ export class RuleBasedAnalyzer implements Analyzer {
 
     const projectType = detectProjectType(rawText);
     const missingItems = detectMissingDecisions(rawText, confirmedItems, projectType);
+    const suggestions = buildIndustrySuggestions(projectType, confirmedItems);
 
     if (confirmedItems.length === 0 && unclearItems.length === 0) {
       const nonAsciiLetters = (trimmed.match(/[^\x00-\x7F]/g) ?? []).length;
@@ -130,7 +141,9 @@ export class RuleBasedAnalyzer implements Analyzer {
     return {
       sourceText: rawText,
       projectType,
+      pathway: 'new_project',
       items,
+      suggestions,
       questions,
       rejectedCount: quoteLocked.rejectedCount,
       notice,

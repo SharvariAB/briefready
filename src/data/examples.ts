@@ -8,18 +8,28 @@ export const MAIN_DEMO_REQUEST = 'Build a modern website quickly.';
 
 export const SAMPLE_REQUESTS: SampleRequest[] = [
   {
-    id: 'demo-short',
-    label: 'Main demo',
+    id: 'test-1-modern-website',
+    label: 'Modern website (demo)',
     text: MAIN_DEMO_REQUEST,
   },
   {
-    id: 'cafe-booking',
-    label: 'Bakery website',
-    text: 'Create a simple website for our bakery with online ordering, booking form, and a clean gallery by Friday. Budget is $1,500. I will provide photos and menu text.',
+    id: 'test-2-photographer-portfolio',
+    label: 'Photographer portfolio',
+    text: 'Develop a three-page portfolio website for a photographer. Include a gallery and contact form. Complete it by 20 December 2026.',
   },
   {
-    id: 'fitness-app',
-    label: 'Fitness mobile app',
-    text: 'We need a user-friendly mobile app for iOS and Android with user login, workout tracking, and Stripe payment. Must work offline without ads. Launch ASAP.',
+    id: 'test-3-clothing-ecommerce',
+    label: 'Clothing e-commerce',
+    text: 'Create an e-commerce website for my clothing brand with product listings, shopping cart and online payments.',
+  },
+  {
+    id: 'test-4-coaching-institute',
+    label: 'Coaching institute',
+    text: 'Build a simple website for my coaching institute.',
+  },
+  {
+    id: 'test-5-improve-website',
+    label: 'Improve existing site',
+    text: 'Improve my existing website and make it more user friendly.',
   },
 ];

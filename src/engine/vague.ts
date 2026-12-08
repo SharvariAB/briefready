@@ -1,14 +1,37 @@
-import type { Item, ItemSource } from '../types/brief';
+import type { Item, ItemSource, QuestionTier, RequirementCategory } from '../types/brief';
 
 export interface VagueTermRule {
   term: string;
   pattern: RegExp;
   labelPrefix: string;
+  category: RequirementCategory;
+  priority: QuestionTier;
   reason: string;
   readings: [string, string];
 }
 
-export const VAGUE_TERM_RULES: VagueTermRule[] = [
+function inferCategory(term: string): { category: RequirementCategory; priority: QuestionTier } {
+  const lower = term.toLowerCase();
+  if (['quickly', 'fast', 'asap', 'soon', 'urgent'].includes(lower)) {
+    return { category: 'timeline', priority: 'must_ask_first' };
+  }
+  if (['cheap', 'affordable', 'budget-friendly'].includes(lower)) {
+    return { category: 'budget', priority: 'must_ask_first' };
+  }
+  if (['few pages', 'basic', 'simple', 'comprehensive', 'etc', 'something like'].includes(lower)) {
+    return { category: 'pages_screens', priority: 'ask_this_week' };
+  }
+  if (['scalable', 'robust', 'secure', 'seamless', 'responsive', 'mobile-friendly', 'lightweight', 'optimize'].includes(lower)) {
+    return { category: 'technical', priority: 'ask_this_week' };
+  }
+  if (['high-quality', 'polished'].includes(lower)) {
+    return { category: 'definition_of_done', priority: 'can_decide_later' };
+  }
+  return { category: 'design_style', priority: 'ask_this_week' };
+}
+
+export const VAGUE_TERM_RULES: VagueTermRule[] = (
+  [
   {
     term: 'modern',
     pattern: /\bmodern\b/gi,
@@ -303,7 +326,11 @@ export const VAGUE_TERM_RULES: VagueTermRule[] = [
     reason: 'Unclear whether optimization targets SEO, speed, or conversion rate.',
     readings: ['Technical SEO meta tags and Core Web Vitals', 'Conversion funnel redesign and A/B testing'],
   },
-];
+] as Array<Omit<VagueTermRule, 'category' | 'priority'>>
+).map((rule) => ({
+  ...rule,
+  ...inferCategory(rule.term),
+}));
 
 export function detectVagueTerms(
   text: string,
@@ -319,13 +346,17 @@ export function detectVagueTerms(
       items.push({
         id: `${source}-vague-${seq++}`,
         kind: 'decision',
+        category: rule.category,
         label: `${rule.labelPrefix}: "${match[0]}"`,
         status: 'unclear',
         quote: match[0],
         start: match.index,
         end: match.index + match[0].length,
         source,
+        evidenceText: text,
         reason: rule.reason,
+        priority: rule.priority,
+        needsClarification: true,
         readings: rule.readings,
       });
     }
